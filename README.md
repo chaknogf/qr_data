@@ -74,3 +74,4 @@ pnpm exec ng test --watch=false
 - El contenido se edita en `back_sys`; al escanear el QR se ve siempre la versión actual.
 # qr_data
 # qr_data
+# qr_data
