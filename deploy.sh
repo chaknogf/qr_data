@@ -113,6 +113,16 @@ require_sudo() {
   fi
 }
 
+# Comandos de git: si se ejecutan con sudo/root hay que volver al usuario real
+# del checkout para usar sus claves SSH (p. ej. SSH key de matrix).
+PROJECT_USER="$(stat -c '%U' "$PROJECT_DIR" 2>/dev/null || echo matrix)"
+GIT_AS=()
+if [ "$(id -u)" -eq 0 ]; then
+  GIT_AS=(runuser -u "$PROJECT_USER" -- git -C "$PROJECT_DIR")
+elif [ "${SUDO[0]:-}" != "" ]; then
+  GIT_AS=(sudo -u "${SUDO_USER:-matrix}" git -C "$PROJECT_DIR")
+fi
+
 rollback_site() {
   [ "$SITE_SWAPPED" = 1 ] || return 0
   [ -d "$PREVIOUS" ] || return 0
@@ -161,7 +171,7 @@ if [ "$SYSTEM_ONLY" != 1 ]; then
   if [ "$GIT_PULL" = 1 ] && [ -d "$PROJECT_DIR/.git" ]; then
     info "Actualizando repositorio (git pull --ff-only)"
     PREV_SHA="$(git -C "$PROJECT_DIR" rev-parse --short HEAD 2>/dev/null || echo desconocido)"
-    git -C "$PROJECT_DIR" pull --ff-only origin main \
+    "${GIT_AS[@]}" pull --ff-only origin main \
       || die "git pull falló. Resuélvelo o ejecuta con --no-pull."
     ok "Código en $(git -C "$PROJECT_DIR" rev-parse --short HEAD) (antes: $PREV_SHA)"
   fi
