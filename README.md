@@ -73,3 +73,4 @@ pnpm exec ng test --watch=false
 - El token público es opaco (`secrets.token_urlsafe`), por lo que el QR no expone IDs consecutivos.
 - El contenido se edita en `back_sys`; al escanear el QR se ve siempre la versión actual.
 # qr_data
+# qr_data
