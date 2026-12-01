@@ -104,7 +104,7 @@ label, legend {
   color: var(--text);
 }
 
-input[type="text"], textarea {
+input[type="text"], input[type="password"], textarea {
   width: 100%;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -114,17 +114,19 @@ input[type="text"], textarea {
   line-height: 1.4;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-input[type="text"]::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--text-muted) 72%, transparent); }
-input[type="text"]:focus, textarea:focus {
+input[type="text"]::placeholder, input[type="password"]::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--text-muted) 72%, transparent); }
+input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   box-shadow: 0 0 0 4px var(--accent-soft);
   background: var(--surface);
 }
 input[type="text"]:focus:not(:focus-visible),
+input[type="password"]:focus:not(:focus-visible),
 textarea:focus:not(:focus-visible) {
   outline: none;
 }
 input[type="text"]:focus-visible,
+input[type="password"]:focus-visible,
 textarea:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -327,6 +329,43 @@ textarea { resize: vertical; min-height: 132px; }
 @media (hover: hover) {
   .new-btn:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.session-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+@media (hover: hover) {
+  .session-btn:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--accent);
+  }
+}
+
+.login-panel {
+  grid-column: 1 / -1;
+  width: min(100%, 26rem);
+  margin: 0 auto;
+}
+.login-panel .save-btn { width: 100%; }
 
 .view-switch {
   display: flex;

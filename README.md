@@ -42,13 +42,30 @@ Tests del módulo:
 
 ## Configuración de la API
 
-Por defecto apunta a `http://localhost:8000` (igual que `environment.apiUrl` de `hospital3`). En producción se puede cambiar sin recompilar:
+La URL base se resuelve sola (`src/app/api-base-url.ts`):
+
+| Dónde corre la app | API usada |
+| --- | --- |
+| Dev server en `localhost`/IP privada con puerto (p. ej. `http://localhost:62555`) | `http://<host>:8000` |
+| Producción en un dominio (`https://www.htecpan.com/qrdata`) | mismo origen + `/fah` (`https://www.htecpan.com/fah`) |
+
+En desarrollo el backend (`back_sys`) acepta cualquier puerto local/privado por
+CORS (`ENVIRONMENT != production`), así que no hace falta registrar el puerto
+del dev server en `CORS_ORIGINS`.
+
+Para forzar otra URL sin recompilar (p. ej. API en otro host):
 
 ```html
 <script>window.__CAJAQR_API_URL__ = 'https://www.htecpan.com/fah';</script>
 ```
 
-La app reutiliza el JWT de medicalapp desde `localStorage['access_token']` y lo envía como `Authorization: Bearer ...`. Si no hay sesión, el formulario lo avisa; la vista pública del QR no requiere login.
+La app incluye un **login mínimo** que usa el endpoint existente
+`POST /auth/login` de `back_sys` (mismo usuario de medicalapp). El JWT se guarda
+en `localStorage['access_token']` y el interceptor lo envía como
+`Authorization: Bearer ...`. Si `medicalapp` corre en el mismo origen
+(producción: `www.htecpan.com`), ambas apps comparten esa sesión; en desarrollo
+cada puerto tiene su propio `localStorage`, así que CajaQR pide el login una vez.
+La vista pública del QR no requiere login.
 
 ## Desarrollo
 
@@ -57,14 +74,21 @@ pnpm install
 pnpm start
 ```
 
-Abre `http://localhost:4200/`. El backend debe estar corriendo en `http://localhost:8000` con CORS habilitado para `http://localhost:4200`.
+Abre `http://localhost:4200/` (o el puerto que asigne Angular). El backend debe
+estar corriendo en `http://localhost:8000`.
 
-## Build y pruebas
+## Build y despliegue
 
 ```bash
-pnpm run build
+pnpm run build   # producción, base href /qrdata/
 pnpm exec ng test --watch=false
 ```
+
+El build de producción usa `baseHref: /qrdata/` (`angular.json`) para servirse
+en `https://www.htecpan.com/qrdata/`: copia `dist/qr-data/browser/` a esa ruta
+en el servidor web. El backend expone la API en `https://www.htecpan.com/fah`
+y la página pública del QR queda en
+`https://www.htecpan.com/fah/archivo-cajas/publico/{token}/ver`.
 
 ## Notas
 

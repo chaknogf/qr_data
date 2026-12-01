@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import JsBarcode from 'jsbarcode';
 
 import { BoxApiService, type BoxRecord } from './box-api.service';
+import { AuthService } from './auth.service';
 
 type View = 'form' | 'list';
 
@@ -13,6 +14,7 @@ type View = 'form' | 'list';
 })
 export class App {
   private readonly api = inject(BoxApiService);
+  private readonly auth = inject(AuthService);
 
   protected readonly view = signal<View>('form');
   protected readonly title = signal('Caja Cocina - Utensilios');
@@ -31,7 +33,13 @@ export class App {
 
   protected readonly error = signal<string | null>(null);
   protected readonly barcodeWarning = signal<string | null>(null);
-  protected readonly hasToken = signal(Boolean(localStorage.getItem('access_token')));
+
+  // Sesión: login mínimo contra POST /auth/login (mismo endpoint de medicalapp).
+  protected readonly hasToken = signal(this.auth.hasToken());
+  protected readonly username = signal('');
+  protected readonly password = signal('');
+  protected readonly loggingIn = signal(false);
+  protected readonly loginError = signal<string | null>(null);
 
   protected readonly editingId = signal<number | null>(null);
   protected readonly editTitle = signal('');
@@ -53,7 +61,77 @@ export class App {
   });
 
   constructor() {
-    this.loadBoxes();
+    if (this.hasToken()) {
+      this.loadBoxes();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Sesión
+  // -------------------------------------------------------------------------
+
+  protected onUsernameInput(value: string): void {
+    this.username.set(value);
+  }
+
+  protected onPasswordInput(value: string): void {
+    this.password.set(value);
+  }
+
+  protected login(): void {
+    const username = this.username().trim();
+    const password = this.password();
+    if (!username || !password) {
+      this.loginError.set('Escribe tu usuario y contraseña.');
+      return;
+    }
+
+    this.loggingIn.set(true);
+    this.loginError.set(null);
+    this.auth.login(username, password).subscribe({
+      next: () => {
+        this.loggingIn.set(false);
+        this.password.set('');
+        this.error.set(null);
+        this.hasToken.set(true);
+        this.loadBoxes();
+      },
+      error: (err: { status?: number }) => {
+        this.loggingIn.set(false);
+        this.loginError.set(
+          err?.status === 401
+            ? 'Usuario o contraseña incorrectos.'
+            : 'No se pudo iniciar sesión. Revisa la conexión con back_sys.',
+        );
+      },
+    });
+  }
+
+  protected logout(): void {
+    this.auth.logout();
+    this.hasToken.set(false);
+    this.boxes.set([]);
+    this.total.set(0);
+    this.current.set(null);
+    this.qrDataUrl.set(null);
+    this.barcodeDataUrl.set(null);
+    this.password.set('');
+    this.loginError.set(null);
+    this.error.set(null);
+    this.barcodeWarning.set(null);
+    this.cancelEdit();
+    this.view.set('form');
+  }
+
+  /** El JWT expiró o fue revocado: se vuelve al login sin perder el formulario. */
+  private sessionExpired(): void {
+    this.auth.logout();
+    this.hasToken.set(false);
+    this.boxes.set([]);
+    this.total.set(0);
+    this.password.set('');
+    this.view.set('form');
+    this.loginError.set('Tu sesión expiró. Inicia sesión de nuevo.');
   }
 
   // -------------------------------------------------------------------------
@@ -92,9 +170,13 @@ export class App {
         this.total.set(res.total);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar el archivo de cajas. Revisa la conexión con back_sys.');
+      error: (err: { status?: number }) => {
         this.loading.set(false);
+        if (err?.status === 401) {
+          this.sessionExpired();
+          return;
+        }
+        this.error.set('No se pudo cargar el archivo de cajas. Revisa la conexión con back_sys.');
       },
     });
   }
@@ -128,9 +210,17 @@ export class App {
         void this.generateCodes(caja);
         this.loadBoxes();
       },
-      error: () => {
-        this.error.set('No se pudo guardar la caja. Revisa tu sesión y la conexión con back_sys.');
+      error: (err: { status?: number }) => {
         this.saving.set(false);
+        if (err?.status === 401) {
+          this.sessionExpired();
+          return;
+        }
+        if (err?.status === 403) {
+          this.error.set('Tu usuario no tiene permiso de edición. Se requiere rol editor o admin.');
+          return;
+        }
+        this.error.set('No se pudo guardar la caja. Revisa tu sesión y la conexión con back_sys.');
       },
     });
   }
@@ -200,7 +290,15 @@ export class App {
           this.cancelEdit();
           this.error.set(null);
         },
-        error: () => {
+        error: (err: { status?: number }) => {
+          if (err?.status === 401) {
+            this.sessionExpired();
+            return;
+          }
+          if (err?.status === 403) {
+            this.error.set('Tu usuario no tiene permiso de edición. Se requiere rol editor o admin.');
+            return;
+          }
           this.error.set('No se pudo guardar el contenido. Revisa tu sesión y vuelve a intentarlo.');
         },
       });

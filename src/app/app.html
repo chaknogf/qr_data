@@ -14,41 +14,101 @@
         </div>
       </div>
 
-      <button type="button" class="new-btn" (click)="nuevaCaja()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        <span>Nueva caja</span>
-      </button>
+      @if (hasToken()) {
+        <div class="top-actions">
+          <button type="button" class="new-btn" (click)="nuevaCaja()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Nueva caja</span>
+          </button>
+          <button type="button" class="session-btn" (click)="logout()">Cerrar sesión</button>
+        </div>
+      }
     </div>
 
-    <nav class="view-switch" aria-label="Secciones de CajaQR">
-      <button
-        type="button"
-        class="view-btn"
-        [class.active]="view() === 'form'"
-        [attr.aria-current]="view() === 'form' ? 'page' : null"
-        (click)="showForm()"
-      >
-        Crear etiqueta
-      </button>
-      <button
-        type="button"
-        class="view-btn"
-        [class.active]="view() === 'list'"
-        [attr.aria-current]="view() === 'list' ? 'page' : null"
-        (click)="showList()"
-      >
-        Códigos generados <span class="pill">{{ total() }}</span>
-      </button>
-    </nav>
+    @if (hasToken()) {
+      <nav class="view-switch" aria-label="Secciones de CajaQR">
+        <button
+          type="button"
+          class="view-btn"
+          [class.active]="view() === 'form'"
+          [attr.aria-current]="view() === 'form' ? 'page' : null"
+          (click)="showForm()"
+        >
+          Crear etiqueta
+        </button>
+        <button
+          type="button"
+          class="view-btn"
+          [class.active]="view() === 'list'"
+          [attr.aria-current]="view() === 'list' ? 'page' : null"
+          (click)="showList()"
+        >
+          Códigos generados <span class="pill">{{ total() }}</span>
+        </button>
+      </nav>
 
-    <p class="topbar-note">
-      Cada caja se guarda en <strong>back_sys</strong> con un código estable. Edita el contenido cuando quieras: el QR y las barras no cambian.
-    </p>
+      <p class="topbar-note">
+        Cada caja se guarda en <strong>back_sys</strong> con un código estable. Edita el contenido cuando quieras: el QR y las barras no cambian.
+      </p>
+    }
   </header>
 
   <main class="layout">
+    @if (!hasToken()) {
+      <section class="panel login-panel" aria-labelledby="login-title">
+        <div class="panel-head">
+          <p class="panel-kicker">Acceso</p>
+          <h2 id="login-title">Inicia sesión</h2>
+          <p class="panel-sub">Usa el mismo usuario de medicalapp para crear y editar etiquetas.</p>
+        </div>
+
+        <form (submit)="login(); $event.preventDefault()">
+          <div class="field">
+            <label for="login-user">Usuario</label>
+            <input
+              id="login-user"
+              type="text"
+              [value]="username()"
+              (input)="onUsernameInput($any($event.target).value)"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="usuario o correo"
+            />
+          </div>
+
+          <div class="field">
+            <label for="login-pass">Contraseña</label>
+            <input
+              id="login-pass"
+              type="password"
+              [value]="password()"
+              (input)="onPasswordInput($any($event.target).value)"
+              autocomplete="current-password"
+              placeholder="••••••••"
+            />
+          </div>
+
+          @if (loginError()) {
+            <p class="error" role="alert">{{ loginError() }}</p>
+          }
+
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="loggingIn() || !username().trim() || !password()"
+            [attr.aria-busy]="loggingIn()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H4" />
+            </svg>
+            <span>{{ loggingIn() ? 'Entrando...' : 'Entrar' }}</span>
+          </button>
+        </form>
+      </section>
+    } @else {
     @if (view() === 'form') {
       <section class="panel form-panel" aria-labelledby="form-title">
         <div class="panel-head">
@@ -88,12 +148,6 @@
             <span class="count">{{ content().length }}/2000</span>
           </div>
         </div>
-
-        @if (!hasToken()) {
-          <p class="warning" id="session-hint">
-            Para guardar, inicia sesión en medicalapp en este navegador; CajaQR reutiliza esa sesión.
-          </p>
-        }
 
         @if (error()) {
           <p class="error" role="status">{{ error() }}</p>
@@ -289,9 +343,10 @@
         }
       </section>
     }
+    }
   </main>
 
-  @if (view() === 'form') {
+  @if (view() === 'form' && hasToken()) {
     <footer class="action-bar">
       <button
         type="button"

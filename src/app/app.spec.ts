@@ -23,6 +23,7 @@ describe('App', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.setItem('access_token', 'test-token');
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -37,6 +38,7 @@ describe('App', () => {
   afterEach(() => {
     http.match(() => true).forEach((req) => req.flush({ total: 0, items: [] }));
     http.verify();
+    localStorage.clear();
   });
 
   it('should create the app', () => {
@@ -58,6 +60,40 @@ describe('App', () => {
   it('construye la URL pública del QR con el token codificado', () => {
     const api = TestBed.inject(BoxApiService);
     expect(api.publicUrl('abc/123')).toBe(`${API}/archivo-cajas/publico/abc%2F123/ver`);
+  });
+
+  it('muestra el login sin sesión y guarda el token al entrar', async () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('#login-user')).toBeTruthy();
+    expect(http.match(() => true).length).toBe(0);
+
+    const user = el.querySelector<HTMLInputElement>('#login-user')!;
+    user.value = 'recepcion';
+    user.dispatchEvent(new Event('input'));
+    const pass = el.querySelector<HTMLInputElement>('#login-pass')!;
+    pass.value = 'secreto123';
+    pass.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+
+    const login = http.expectOne(`${API}/auth/login`);
+    expect(login.request.method).toBe('POST');
+    expect(login.request.headers.get('Content-Type')).toContain('application/x-www-form-urlencoded');
+    expect(login.request.body).toContain('username=recepcion');
+    expect(login.request.body).toContain('password=secreto123');
+    login.flush({ access_token: 'jwt-123', token_type: 'bearer', expires_in: 86400 });
+
+    http.expectOne(`${API}/archivo-cajas/`).flush({ total: 0, items: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(localStorage.getItem('access_token')).toBe('jwt-123');
+    expect(el.querySelector('#box-title')).toBeTruthy();
   });
 
   it('guarda una caja y conserva el código al editar el contenido', async () => {
