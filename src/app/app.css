@@ -429,17 +429,6 @@ textarea { resize: vertical; min-height: 132px; }
 .save-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .save-hint { margin-top: 0.6rem; }
 
-.qr-url {
-  margin: 0.55rem 0 0;
-  padding: 0 0.15rem;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  color: #8a8278;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .state { margin: 0; padding: 1rem 0; color: var(--text-muted); font-size: 0.9rem; }
 .empty-state {
   display: flex;

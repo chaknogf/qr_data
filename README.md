@@ -46,12 +46,12 @@ La URL base se resuelve sola (`src/app/api-base-url.ts`):
 
 | Dónde corre la app | API usada |
 | --- | --- |
-| Dev server en `localhost`/IP privada con puerto (p. ej. `http://localhost:62555`) | `http://<host>:8000` |
+| Dev server con puerto (p. ej. `http://localhost:62555` o `http://192.88.1.117:4200`) | `http://<host>:8000` |
 | Producción en un dominio (`https://www.htecpan.com/qrdata`) | mismo origen + `/fah` (`https://www.htecpan.com/fah`) |
 
-En desarrollo el backend (`back_sys`) acepta cualquier puerto local/privado por
-CORS (`ENVIRONMENT != production`), así que no hace falta registrar el puerto
-del dev server en `CORS_ORIGINS`.
+En desarrollo el backend (`back_sys`) acepta cualquier origen `http` y cualquier
+host local/privado por CORS (`ENVIRONMENT != production`), así que no hace falta
+registrar el puerto del dev server en `CORS_ORIGINS`.
 
 Para forzar otra URL sin recompilar (p. ej. API en otro host):
 

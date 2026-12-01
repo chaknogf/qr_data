@@ -3,9 +3,20 @@
     <div class="brand-row">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" />
-            <path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h1v1h-1zM16 13h1v3h-1zM13 16h2v1h-2z" />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"
+            />
+            <path
+              d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h1v1h-1zM16 13h1v3h-1zM13 16h2v1h-2z"
+            />
           </svg>
         </div>
         <div>
@@ -17,7 +28,14 @@
       @if (hasToken()) {
         <div class="top-actions">
           <button type="button" class="new-btn" (click)="nuevaCaja()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
               <path d="M12 5v14M5 12h14" />
             </svg>
             <span>Nueva caja</span>
@@ -50,7 +68,8 @@
       </nav>
 
       <p class="topbar-note">
-        Cada caja se guarda en <strong>back_sys</strong> con un código estable. Edita el contenido cuando quieras: el QR y las barras no cambian.
+        Cada caja se guarda en <strong>back_sys</strong> con un código estable. Edita el contenido
+        cuando quieras: el QR y las barras no cambian.
       </p>
     }
   </header>
@@ -101,7 +120,15 @@
             [disabled]="loggingIn() || !username().trim() || !password()"
             [attr.aria-busy]="loggingIn()"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
               <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H4" />
             </svg>
             <span>{{ loggingIn() ? 'Entrando...' : 'Entrar' }}</span>
@@ -109,240 +136,287 @@
         </form>
       </section>
     } @else {
-    @if (view() === 'form') {
-      <section class="panel form-panel" aria-labelledby="form-title">
-        <div class="panel-head">
-          <p class="panel-kicker">Nuevo registro</p>
-          <h2 id="form-title">Datos de la caja</h2>
-          <p class="panel-sub">Al guardar, el backend asigna el código de barras y el enlace del QR.</p>
-        </div>
-
-        <div class="field">
-          <label for="box-title">Título de la caja</label>
-          <input
-            id="box-title"
-            type="text"
-            [value]="title()"
-            (input)="onTitleInput($any($event.target).value)"
-            maxlength="120"
-            autocomplete="off"
-            aria-describedby="box-title-hint"
-            placeholder="Ej. Cocina - Utensilios"
-          />
-          <p class="hint" id="box-title-hint">Aparece grande en la etiqueta.</p>
-        </div>
-
-        <div class="field">
-          <label for="box-content">Contenido / descripción</label>
-          <textarea
-            id="box-content"
-            rows="5"
-            [value]="content()"
-            (input)="onContentInput($any($event.target).value)"
-            maxlength="2000"
-            aria-describedby="box-content-hint"
-            placeholder="Ej. Cuchillos, cucharas, espátulas, inventario..."
-          ></textarea>
-          <div class="hint-row">
-            <p class="hint" id="box-content-hint">Se muestra en la etiqueta y en la página del QR.</p>
-            <span class="count">{{ content().length }}/2000</span>
+      @if (view() === 'form') {
+        <section class="panel form-panel" aria-labelledby="form-title">
+          <div class="panel-head">
+            <p class="panel-kicker">Nuevo registro</p>
+            <h2 id="form-title">Datos de la caja</h2>
+            <p class="panel-sub">
+              Al guardar, el backend asigna el código de barras y el enlace del QR.
+            </p>
           </div>
-        </div>
 
-        @if (error()) {
-          <p class="error" role="status">{{ error() }}</p>
-        }
-        @if (barcodeWarning()) {
-          <p class="warning" role="status">{{ barcodeWarning() }}</p>
-        }
-
-        <button
-          type="button"
-          class="save-btn"
-          (click)="guardar()"
-          [disabled]="!canSave()"
-          [attr.aria-busy]="saving()"
-          aria-describedby="save-hint"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 20v-6h8v6" />
-          </svg>
-          <span>{{ saving() ? 'Guardando...' : 'Guardar caja y generar códigos' }}</span>
-        </button>
-        <p class="hint save-hint" id="save-hint">El código y el QR se crean automáticamente y nunca se regeneran al editar.</p>
-      </section>
-
-      <section class="panel preview-panel" aria-labelledby="preview-title">
-        <div class="panel-head preview-head">
-          <div>
-            <p class="panel-kicker">Vista previa</p>
-            <h2 id="preview-title">Etiqueta lista para imprimir</h2>
+          <div class="field">
+            <label for="box-title">Título de la caja</label>
+            <input
+              id="box-title"
+              type="text"
+              [value]="title()"
+              (input)="onTitleInput($any($event.target).value)"
+              maxlength="120"
+              autocomplete="off"
+              aria-describedby="box-title-hint"
+              placeholder="Ej. Caja 01"
+            />
+            <p class="hint" id="box-title-hint">Aparece grande en la etiqueta.</p>
           </div>
-          <span class="type-badge">
-            @if (current()) { {{ current()!.codigo }} } @else { QR + Barras }
-          </span>
-        </div>
 
-        <div class="label-card" [class.empty]="!current()">
-          <div class="label-accent" aria-hidden="true"></div>
-          <div class="label-body">
-            <p class="label-title">{{ current()?.titulo || title().trim() || 'Título de la caja' }}</p>
-            <p class="label-content">{{ current()?.contenido || content().trim() || 'El contenido de la caja aparecerá aquí.' }}</p>
+          <div class="field">
+            <label for="box-content">Contenido / descripción</label>
+            <textarea
+              id="box-content"
+              rows="5"
+              [value]="content()"
+              (input)="onContentInput($any($event.target).value)"
+              maxlength="2000"
+              aria-describedby="box-content-hint"
+              placeholder="Ej. expedientes 1232 al 1433."
+            ></textarea>
+            <div class="hint-row">
+              <p class="hint" id="box-content-hint">
+                Se muestra en la etiqueta y en la página del QR.
+              </p>
+              <span class="count">{{ content().length }}/2000</span>
+            </div>
+          </div>
 
-            <div class="code-block">
-              <div class="code-heading">
-                <span class="code-kicker">QR</span>
-                <span class="code-caption">
-                  @if (current()) { Enlace al contenido } @else { Se genera al guardar }
-                </span>
-              </div>
-              <div class="code-canvas">
-                @if (qrDataUrl()) {
-                  <img
-                    [src]="qrDataUrl()!"
-                    alt="Código QR con el enlace al contenido actual de la caja"
-                    class="qr-image"
-                    width="280"
-                    height="280"
-                  />
-                } @else {
-                  <div class="code-placeholder">
-                    <span>Guarda la caja para generar el QR</span>
-                  </div>
-                }
-              </div>
-              @if (qrUrl()) {
-                <p class="qr-url" [title]="qrUrl()">{{ qrUrl() }}</p>
+          @if (error()) {
+            <p class="error" role="status">{{ error() }}</p>
+          }
+          @if (barcodeWarning()) {
+            <p class="warning" role="status">{{ barcodeWarning() }}</p>
+          }
+
+          <button
+            type="button"
+            class="save-btn"
+            (click)="guardar()"
+            [disabled]="!canSave()"
+            [attr.aria-busy]="saving()"
+            aria-describedby="save-hint"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 20v-6h8v6" />
+            </svg>
+            <span>{{ saving() ? 'Guardando...' : 'Guardar caja y generar códigos' }}</span>
+          </button>
+          <p class="hint save-hint" id="save-hint">
+            El código y el QR se crean automáticamente y nunca se regeneran al editar.
+          </p>
+        </section>
+
+        <section class="panel preview-panel" aria-labelledby="preview-title">
+          <div class="panel-head preview-head">
+            <div>
+              <p class="panel-kicker">Vista previa</p>
+              <h2 id="preview-title">Etiqueta lista para imprimir</h2>
+            </div>
+            <span class="type-badge">
+              @if (current()) {
+                {{ current()!.codigo }}
+              } @else {
+                QR + Barras
               }
-            </div>
-
-            <div class="code-block">
-              <div class="code-heading">
-                <span class="code-kicker">BARRAS</span>
-                <span class="code-caption">Code128 · {{ barcodeValue() }}</span>
-              </div>
-              <div class="code-canvas">
-                @if (barcodeDataUrl()) {
-                  <img
-                    [src]="barcodeDataUrl()!"
-                    alt="Código de barras Code128 con el código de la caja"
-                    class="barcode-image"
-                  />
-                } @else {
-                  <div class="code-placeholder">
-                    <span>Guarda la caja para generar las barras</span>
-                  </div>
-                }
-              </div>
-            </div>
-
-            <p class="label-foot">CAJAQR · ETIQUETA DE CONTENIDO</p>
+            </span>
           </div>
-        </div>
-      </section>
-    } @else {
-      <section class="panel list-panel" aria-labelledby="list-title" [attr.aria-busy]="loading()">
-        <div class="panel-head">
-          <p class="panel-kicker">Archivo</p>
-          <h2 id="list-title">Códigos generados</h2>
-          <p class="panel-sub">Edita el título o el contenido: el QR y el código de barras se mantienen.</p>
-        </div>
 
-        @if (error()) {
-          <p class="error" role="status">{{ error() }}</p>
-        }
+          <div class="label-card" [class.empty]="!current()">
+            <div class="label-accent" aria-hidden="true"></div>
+            <div class="label-body">
+              <p class="label-title">
+                {{ current()?.titulo || title().trim() || 'Título de la caja' }}
+              </p>
+              <p class="label-content">
+                {{
+                  current()?.contenido ||
+                    content().trim() ||
+                    'El contenido de la caja aparecerá aquí.'
+                }}
+              </p>
 
-        @if (loading()) {
-          <p class="state" role="status">Cargando cajas…</p>
-        } @else if (boxes().length === 0) {
-          <div class="empty-state">
-            <div class="empty-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9" />
-              </svg>
-            </div>
-            <p class="empty-title">Aún no hay cajas guardadas</p>
-            <p class="empty-sub">Crea la primera para obtener su código y su QR.</p>
-            <button type="button" class="save-btn compact" (click)="nuevaCaja()">Crear primera caja</button>
-          </div>
-        } @else {
-          <div class="record-list">
-            @for (caja of boxes(); track caja.id) {
-              <article class="record-card">
-                <div class="record-top">
-                  <span class="record-code">{{ caja.codigo }}</span>
-                  <span class="record-status" [class.inactive]="!caja.activo">
-                    {{ caja.activo ? 'Activa' : 'Inactiva' }}
+              <div class="code-block">
+                <div class="code-heading">
+                  <span class="code-kicker">QR</span>
+                  <span class="code-caption">
+                    @if (current()) {
+                      Enlace al contenido
+                    } @else {
+                      Se genera al guardar
+                    }
                   </span>
                 </div>
-
-                <h3 class="record-title">{{ caja.titulo }}</h3>
-                <p class="record-content">{{ caja.contenido }}</p>
-                <time class="record-date" [attr.datetime]="caja.created_at">
-                  Guardada {{ formatDate(caja.created_at) }}
-                </time>
-
-                @if (editingId() === caja.id) {
-                  <div class="edit-form">
-                    <div class="field">
-                      <label [for]="'edit-title-' + caja.id">Título</label>
-                      <input
-                        [id]="'edit-title-' + caja.id"
-                        type="text"
-                        [value]="editTitle()"
-                        (input)="onEditTitleInput($any($event.target).value)"
-                        maxlength="120"
-                        aria-describedby="edit-title-hint"
-                      />
-                      <p class="hint" id="edit-title-hint">El código y el QR no se tocan.</p>
+                <div class="code-canvas">
+                  @if (qrDataUrl()) {
+                    <img
+                      [src]="qrDataUrl()!"
+                      alt="Código QR con el enlace al contenido actual de la caja"
+                      class="qr-image"
+                      width="280"
+                      height="280"
+                    />
+                  } @else {
+                    <div class="code-placeholder">
+                      <span>Guarda la caja para generar el QR</span>
                     </div>
-                    <div class="field">
-                      <label [for]="'edit-content-' + caja.id">Contenido</label>
-                      <textarea
-                        [id]="'edit-content-' + caja.id"
-                        rows="4"
-                        [value]="editContent()"
-                        (input)="onEditContentInput($any($event.target).value)"
-                        maxlength="2000"
-                        aria-describedby="edit-content-hint"
-                      ></textarea>
-                      <p class="hint" id="edit-content-hint">Se refleja al escanear el QR.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="code-block">
+                <div class="code-heading">
+                  <span class="code-kicker">BARRAS</span>
+                  <span class="code-caption">Code128 · {{ barcodeValue() }}</span>
+                </div>
+                <div class="code-canvas">
+                  @if (barcodeDataUrl()) {
+                    <img
+                      [src]="barcodeDataUrl()!"
+                      alt="Código de barras Code128 con el código de la caja"
+                      class="barcode-image"
+                    />
+                  } @else {
+                    <div class="code-placeholder">
+                      <span>Guarda la caja para generar las barras</span>
                     </div>
-                    <div class="edit-actions">
+                  }
+                </div>
+              </div>
+
+              <p class="label-foot">CAJAQR · ETIQUETA DE CONTENIDO</p>
+            </div>
+          </div>
+        </section>
+      } @else {
+        <section class="panel list-panel" aria-labelledby="list-title" [attr.aria-busy]="loading()">
+          <div class="panel-head">
+            <p class="panel-kicker">Archivo</p>
+            <h2 id="list-title">Códigos generados</h2>
+            <p class="panel-sub">
+              Edita el título o el contenido: el QR y el código de barras se mantienen.
+            </p>
+          </div>
+
+          @if (error()) {
+            <p class="error" role="status">{{ error() }}</p>
+          }
+
+          @if (loading()) {
+            <p class="state" role="status">Cargando cajas…</p>
+          } @else if (boxes().length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9" />
+                </svg>
+              </div>
+              <p class="empty-title">Aún no hay cajas guardadas</p>
+              <p class="empty-sub">Crea la primera para obtener su código y su QR.</p>
+              <button type="button" class="save-btn compact" (click)="nuevaCaja()">
+                Crear primera caja
+              </button>
+            </div>
+          } @else {
+            <div class="record-list">
+              @for (caja of boxes(); track caja.id) {
+                <article class="record-card">
+                  <div class="record-top">
+                    <span class="record-code">{{ caja.codigo }}</span>
+                    <span class="record-status" [class.inactive]="!caja.activo">
+                      {{ caja.activo ? 'Activa' : 'Inactiva' }}
+                    </span>
+                  </div>
+
+                  <h3 class="record-title">{{ caja.titulo }}</h3>
+                  <p class="record-content">{{ caja.contenido }}</p>
+                  <time class="record-date" [attr.datetime]="caja.created_at">
+                    Guardada {{ formatDate(caja.created_at) }}
+                  </time>
+
+                  @if (editingId() === caja.id) {
+                    <div class="edit-form">
+                      <div class="field">
+                        <label [for]="'edit-title-' + caja.id">Título</label>
+                        <input
+                          [id]="'edit-title-' + caja.id"
+                          type="text"
+                          [value]="editTitle()"
+                          (input)="onEditTitleInput($any($event.target).value)"
+                          maxlength="120"
+                          aria-describedby="edit-title-hint"
+                        />
+                        <p class="hint" id="edit-title-hint">El código y el QR no se tocan.</p>
+                      </div>
+                      <div class="field">
+                        <label [for]="'edit-content-' + caja.id">Contenido</label>
+                        <textarea
+                          [id]="'edit-content-' + caja.id"
+                          rows="4"
+                          [value]="editContent()"
+                          (input)="onEditContentInput($any($event.target).value)"
+                          maxlength="2000"
+                          aria-describedby="edit-content-hint"
+                        ></textarea>
+                        <p class="hint" id="edit-content-hint">Se refleja al escanear el QR.</p>
+                      </div>
+                      <div class="edit-actions">
+                        <button
+                          type="button"
+                          class="save-btn compact"
+                          (click)="saveEdit(caja)"
+                          [disabled]="!canSaveEdit()"
+                        >
+                          Guardar cambios
+                        </button>
+                        <button type="button" class="ghost-btn" (click)="cancelEdit()">
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="record-actions">
+                      <button type="button" class="ghost-btn" (click)="startEdit(caja)">
+                        Editar contenido
+                      </button>
                       <button
                         type="button"
-                        class="save-btn compact"
-                        (click)="saveEdit(caja)"
-                        [disabled]="!canSaveEdit()"
+                        class="ghost-btn"
+                        (click)="downloadBox(caja)"
+                        [disabled]="busy()"
+                        [attr.aria-busy]="downloadingId() === caja.id"
                       >
-                        Guardar cambios
+                        Descargar PNG
                       </button>
-                      <button type="button" class="ghost-btn" (click)="cancelEdit()">Cancelar</button>
+                      <a
+                        class="ghost-btn"
+                        [href]="publicUrl(caja.token_publico)"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        Ver QR
+                      </a>
                     </div>
-                  </div>
-                } @else {
-                  <div class="record-actions">
-                    <button type="button" class="ghost-btn" (click)="startEdit(caja)">Editar contenido</button>
-                    <button
-                      type="button"
-                      class="ghost-btn"
-                      (click)="downloadBox(caja)"
-                      [disabled]="busy()"
-                      [attr.aria-busy]="downloadingId() === caja.id"
-                    >
-                      Descargar PNG
-                    </button>
-                    <a class="ghost-btn" [href]="publicUrl(caja.token_publico)" target="_blank" rel="noopener">
-                      Ver QR
-                    </a>
-                  </div>
-                }
-              </article>
-            }
-          </div>
-        }
-      </section>
-    }
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
     }
   </main>
 
@@ -356,12 +430,22 @@
         [attr.aria-busy]="busy()"
         aria-describedby="download-hint"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
         </svg>
         <span>{{ busy() ? 'Generando...' : 'Descargar etiqueta PNG' }}</span>
       </button>
-      <p class="action-hint" id="download-hint">La imagen incluye título, contenido, QR y código de barras.</p>
+      <p class="action-hint" id="download-hint">
+        La imagen incluye título, contenido, QR y código de barras.
+      </p>
     </footer>
   }
 </div>

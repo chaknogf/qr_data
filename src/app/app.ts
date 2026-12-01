@@ -55,10 +55,6 @@ export class App {
     const caja = this.current();
     return caja ? this.sanitizeForBarcode(caja.codigo) : '—';
   });
-  protected readonly qrUrl = computed(() => {
-    const caja = this.current();
-    return caja ? this.api.publicUrl(caja.token_publico) : '';
-  });
 
   constructor() {
     if (this.hasToken()) {

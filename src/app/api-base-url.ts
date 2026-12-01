@@ -29,8 +29,11 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
     const hostPrivado =
       /^(localhost|127\.0\.0\.1|\[::1\]|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
 
-    if (port && hostPrivado.test(hostname)) {
+    if (port && (protocol === 'http:' || hostPrivado.test(hostname))) {
       // Dev server: el API corre en el mismo equipo, en el puerto 8000.
+      // Se usa `http` (el dev server de Angular nunca sirve TLS) aunque el
+      // host no esté en un rango privado (p. ej. una IP de LAN tipo
+      // 192.88.1.117 cuando se prueba desde el celular).
       return `${protocol}//${hostname}:8000`;
     }
 
