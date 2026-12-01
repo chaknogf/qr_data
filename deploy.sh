@@ -123,6 +123,19 @@ elif [ "${SUDO[0]:-}" != "" ]; then
   GIT_AS=(sudo -u "${SUDO_USER:-matrix}" git -C "$PROJECT_DIR")
 fi
 
+# Los binarios de Node/pnpm viven en el shell del propietario (zsh + nvm).
+# Con sudo/root se pierden (PATH de root sin nvm/pnpm), así que los pasos de
+# dependencias/build se ejecutan con el shell interactivo del propietario.
+as_project_user() {
+  if [ "$(id -u)" -eq 0 ]; then
+    sudo -i -u "$PROJECT_USER" zsh -ic "$1"
+  elif [ "${SUDO[0]:-}" != "" ]; then
+    sudo -i -u "${SUDO_USER:-matrix}" zsh -ic "$1"
+  else
+    zsh -ic "$1"
+  fi
+}
+
 rollback_site() {
   [ "$SITE_SWAPPED" = 1 ] || return 0
   [ -d "$PREVIOUS" ] || return 0
@@ -159,7 +172,7 @@ if [ "$SYSTEM_ONLY" = 1 ]; then
 else
   [ -f "$PROJECT_DIR/package.json" ] || die "No se encontró package.json en $PROJECT_DIR"
   command -v node >/dev/null 2>&1 || die "Node.js no está instalado."
-  ok "Node.js $(node -v) · pnpm $(pnpm -v 2>/dev/null || echo 'se instalará')"
+  ok "Entorno listo"
 fi
 
 if [ "$BUILD_ONLY" != 1 ] || [ "$INSTALL_NGINX" = 1 ]; then
@@ -185,29 +198,22 @@ if [ "$SYSTEM_ONLY" != 1 ]; then
       ;;
   esac
 
-  if ! command -v pnpm >/dev/null 2>&1; then
+  if ! as_project_user 'command -v pnpm >/dev/null 2>&1'; then
     info "Instalando pnpm"
-    command -v corepack >/dev/null 2>&1 || die "Falta pnpm y corepack no está disponible."
-    corepack enable >/dev/null 2>&1 || true
-    PNPM_VER="$(node -p "require('$PROJECT_DIR/package.json').packageManager?.split('@')[1] || ''" 2>/dev/null || true)"
-    if [ -n "$PNPM_VER" ]; then
-      corepack prepare "pnpm@$PNPM_VER" --activate >/dev/null 2>&1 || true
-    fi
-    command -v pnpm >/dev/null 2>&1 || die "No se pudo instalar pnpm."
-    ok "pnpm $(pnpm -v)"
+    as_project_user 'command -v corepack >/dev/null 2>&1 || exit 1; corepack enable >/dev/null 2>&1 || true; corepack prepare "pnpm@12.16.1" --activate >/dev/null 2>&1 || true; command -v pnpm >/dev/null 2>&1'
+    ok "pnpm $(as_project_user 'pnpm -v')"
   fi
 
   info "Instalando dependencias (pnpm install --frozen-lockfile)"
-  (cd "$PROJECT_DIR" && pnpm install --frozen-lockfile)
+  as_project_user "cd '$PROJECT_DIR' && exec pnpm install --frozen-lockfile"
   ok "Dependencias al día"
 
   info "Compilando en producción (baseHref=$BASE_HREF)"
-  (cd "$PROJECT_DIR" \
-    && pnpm exec ng build --configuration=production --base-href="$BASE_HREF")
+  as_project_user "cd '$PROJECT_DIR' && exec pnpm exec ng build --configuration=production --base-href='$BASE_HREF'"
 fi
 
 [ -f "$DIST_DIR/index.html" ] || die "El build no generó $DIST_DIR/index.html"
-grep -q "base href=\"$BASE_HREF\"" "$DIST_DIR/index.html" \
+grep -qF "<base href=\"$BASE_HREF\"" "$DIST_DIR/index.html" \
   || die "El index.html generado no usa base href $BASE_HREF"
 ok "Build listo: $DIST_DIR"
 
@@ -276,7 +282,7 @@ if [ "$VERIFY" = 1 ]; then
   CURL=(curl -sS --max-time 10 --resolve "$SERVER_NAME:443:127.0.0.1")
   CODE="$("${CURL[@]}" -o "$BODY" -w '%{http_code}' "$BASE_URL" || true)"
   [ "$CODE" = 200 ] || die "$BASE_URL respondió $CODE (se esperaba 200)."
-  grep -qF "base href=\"$BASE_HREF\"" "$BODY" \
+  grep -qF "<base href=\"$BASE_HREF\"" "$BODY" \
     || die "$BASE_URL no está sirviendo CajaQR (base href incorrecto)."
   if [ -n "$EXPECTED_MAIN" ]; then
     grep -qF "$EXPECTED_MAIN" "$BODY" \
@@ -287,7 +293,7 @@ if [ "$VERIFY" = 1 ]; then
   DEEP_URL="${BASE_URL}archivo/123"
   CODE="$("${CURL[@]}" -o "$BODY" -w '%{http_code}' "$DEEP_URL" || true)"
   [ "$CODE" = 200 ] || die "Ruta profunda $DEEP_URL respondió $CODE (fallback SPA roto)."
-  grep -qF "base href=\"$BASE_HREF\"" "$BODY" \
+  grep -qF "<base href=\"$BASE_HREF\"" "$BODY" \
     || die "La ruta profunda no devolvió el index.html del SPA."
   ok "Fallback SPA funcionando"
 
