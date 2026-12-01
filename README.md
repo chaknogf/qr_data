@@ -90,6 +90,58 @@ en el servidor web. El backend expone la API en `https://www.htecpan.com/fah`
 y la página pública del QR queda en
 `https://www.htecpan.com/fah/archivo-cajas/publico/{token}/ver`.
 
+### Despliegue automatizado (`deploy.sh`)
+
+En el servidor (Fedora, Nginx + SELinux), desde el checkout del proyecto:
+
+```bash
+./deploy.sh
+```
+
+El script:
+
+1. Hace `git pull --ff-only` (`--no-pull` para omitirlo), instala dependencias
+   con `pnpm` y compila en producción con `baseHref=/qrdata/`.
+2. Publica el build de forma **atómica** en `/var/www/qrdata`: copia a un
+   directorio de staging, ajusta propietario (`nginx:nginx`), permisos y
+   contexto SELinux (`restorecon`), y hace el swap. El build anterior queda en
+   `/var/www/qrdata.previous` para rollback.
+3. Agrega el bloque del proyecto [`deploy/nginx/qrdata-location.conf`](deploy/nginx/qrdata-location.conf)
+   (marcadores `# BEGIN CajaQR` / `# END CajaQR`) dentro del `server` HTTPS de
+   `www.htecpan.com` en `/etc/nginx/conf.d/htecpan.conf`: actualiza el bloque si
+   ya existe, o lo inserta al final del server si no está. Con backup
+   `htecpan.conf.bak.<fecha>`. Valida con `nginx -t` y solo entonces recarga
+   Nginx; si falla, restaura la configuración anterior.
+4. Verifica por HTTPS contra `127.0.0.1` que `/qrdata/` sirve el hash nuevo del
+   build, que las rutas profundas caen en `index.html` (SPA) y que `/qrdata`
+   redirige a `/qrdata/`.
+
+Opciones: `--no-pull`, `--skip-nginx` (solo publica archivos), `--build-only`
+(solo compila y valida el `dist`) y `--no-verify`.
+
+Ruteo que agrega Nginx:
+
+| Ruta | Comportamiento |
+| --- | --- |
+| `/qrdata` | `301` a `/qrdata/` |
+| `/qrdata/` | `index.html` con `Cache-Control: no-cache` |
+| `/qrdata/<ruta>` | fallback SPA a `/qrdata/index.html` |
+| `/qrdata/*-<hash>.js\|css` | caché de un año (assets inmutables) |
+| `/fah/...` | proxy existente a `back_sys` (`127.0.0.1:8015`) |
+
+Permisos requeridos: el script usa `sudo` para escribir en `/var/www` y
+`/etc/nginx`; ejecútalo desde una terminal (pide la contraseña una vez).
+
+Rollback manual:
+
+```bash
+sudo rm -rf /var/www/qrdata
+sudo mv /var/www/qrdata.previous /var/www/qrdata
+# y, si aplica, restaurar el backup de Nginx:
+sudo cp -a /etc/nginx/conf.d/htecpan.conf.bak.<fecha> /etc/nginx/conf.d/htecpan.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
 ## Notas
 
 - QR: `qrcode`. Barras: `jsbarcode` con formato `CODE128`.
